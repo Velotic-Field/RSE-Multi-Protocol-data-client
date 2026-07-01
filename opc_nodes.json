@@ -1,0 +1,49 @@
+{
+  "_documentation": {
+    "mode": "subscription (Push) or polling (cycle)",
+    "polling_interval_ms": "Polling-Intervall in milliseconds",
+    "deadband": {
+      "type": "absolut or percent",
+      "value": "threshold value"
+    },
+    "aggregation": {
+      "type": "none, average, min, max, sum, count, first, last",
+      "interval": "minute, hour, day or custom_seconds",
+      "custom_seconds": "e.g. 300s",
+      "align_to_interval": "true = align to the full hour"
+    },
+    "defaults": {
+      "mode": "Default mode for all nodes",
+
+      "polling_interval_ms": "Default polling interval for all nodes",
+      "deadband": "Default deadband settings for all nodes",
+      "aggregation": "Default aggregation settings for all nodes"
+    }
+  },
+  "defaults": {
+    "mode": "polling",
+    "polling_interval_ms": 3000,
+    "deadband": {
+      "type": "none",
+      "value": 0
+    },
+    "aggregation": {
+      "type": "none"
+    }
+  },
+  "nodes": [
+    {
+      "node_id": "ns=2;s=Demo.Machine1.Pressure",
+      "name": "Pressure"
+    },
+    {
+      "node_id": "ns=2;s=SDemo.Machine1.Temp",
+      "name": "Temp"
+    },
+    {
+      "node_id": "ns=2;s=Demo.Machine1.Current",
+
+      "name": "Current"
+    }      
+  ]
+}

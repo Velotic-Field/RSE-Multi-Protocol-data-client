@@ -1,0 +1,143 @@
+{
+  "_comment": [
+    "Modbus TCP tag definitions for pymodbus AsyncModbusTcpClient.",
+    "",
+    "Register address ranges (standard Modbus):",
+    "  00001 – 09999  Coils              (BOOL, read/write)",
+    "  10001 – 19999  Discrete Inputs    (BOOL, read-only)",
+    "  30001 – 39999  Input Registers    (read-only numeric)",
+    "  40001 – 49999  Holding Registers  (read/write numeric)",
+    "",
+    "Supported data_type values:",
+    "  BOOL  – 1 coil or discrete input",
+    "  INT   – 1 register, signed 16-bit",
+    "  UINT  – 1 register, unsigned 16-bit",
+    "  WORD  – 1 register, raw unsigned 16-bit (alias for UINT)",
+    "  FLOAT – 2 registers, IEEE 754 32-bit float",
+    "  DINT  – 2 registers, signed 32-bit integer",
+    "  DWORD – 2 registers, unsigned 32-bit integer",
+    "",
+    "Per-tag deadband and polling_interval_ms override the defaults below."
+  ],
+
+  "defaults": {
+    "polling_interval_ms": 1000,
+    "data_type": "FLOAT",
+    "deadband": {
+      "type": "none",
+      "value": 0.0
+    }
+  },
+
+  "tags": [
+    {
+      "_comment": "--- Holding registers (40001+) – read/write numeric -------",
+      "name": "Tank_Level",
+      "register": 40001,
+      "data_type": "FLOAT",
+      "polling_interval_ms": 500,
+      "deadband": { "type": "absolute", "value": 0.5 },
+      "comment": "Tank fill level in mm"
+    },
+    {
+      "name": "Motor_Speed",
+      "register": 40003,
+      "data_type": "FLOAT",
+      "polling_interval_ms": 500,
+      "deadband": { "type": "absolute", "value": 1.0 },
+      "comment": "Motor speed in RPM"
+    },
+    {
+      "name": "Setpoint_Temp",
+      "register": 40005,
+      "data_type": "FLOAT",
+      "polling_interval_ms": 2000,
+      "comment": "Temperature setpoint in degC"
+    },
+    {
+      "name": "Actual_Temp",
+      "register": 40007,
+      "data_type": "FLOAT",
+      "polling_interval_ms": 1000,
+      "deadband": { "type": "absolute", "value": 0.1 },
+      "comment": "Measured temperature in degC"
+    },
+    {
+      "name": "Pressure_Bar",
+      "register": 40009,
+      "data_type": "FLOAT",
+      "polling_interval_ms": 1000,
+      "deadband": { "type": "percent", "value": 1.0 },
+      "comment": "Process pressure in bar"
+    },
+    {
+      "name": "Setpoint_INT",
+      "register": 40011,
+      "data_type": "INT",
+      "polling_interval_ms": 2000,
+      "comment": "Integer setpoint (signed 16-bit)"
+    },
+    {
+      "name": "Error_Code",
+      "register": 40012,
+      "data_type": "UINT",
+      "polling_interval_ms": 1000,
+      "comment": "Active error code (unsigned 16-bit)"
+    },
+    {
+      "name": "Batch_Counter",
+      "register": 40013,
+      "data_type": "DINT",
+      "polling_interval_ms": 5000,
+      "comment": "Completed batch count (signed 32-bit, 2 registers)"
+    },
+    {
+      "name": "Energy_kWh",
+      "register": 40015,
+      "data_type": "FLOAT",
+      "polling_interval_ms": 1000,
+      "comment": "Cumulative energy in kWh"
+    },
+
+    {
+      "_comment": "--- Input registers (30001+) – read-only numeric ----------",
+      "name": "Analog_Input_1",
+      "register": 30001,
+      "data_type": "UINT",
+      "polling_interval_ms": 500,
+      "comment": "Raw ADC value 0-65535"
+    },
+
+    {
+      "_comment": "--- Coils (00001+) – read/write BOOL ----------------------",
+      "name": "Pump_Running",
+      "register": 1,
+      "data_type": "BOOL",
+      "polling_interval_ms": 500,
+      "comment": "Pump running output coil"
+    },
+    {
+      "name": "Valve_Open",
+      "register": 2,
+      "data_type": "BOOL",
+      "polling_interval_ms": 500,
+      "comment": "Main valve coil"
+    },
+
+    {
+      "_comment": "--- Discrete inputs (10001+) – read-only BOOL -------------",
+      "name": "DI_Start_Button",
+      "register": 10001,
+      "data_type": "BOOL",
+      "polling_interval_ms": 200,
+      "comment": "Start pushbutton discrete input"
+    },
+    {
+      "name": "DI_Emergency_Stop",
+      "register": 10002,
+      "data_type": "BOOL",
+      "polling_interval_ms": 200,
+      "comment": "E-stop discrete input"
+    }
+  ]
+}

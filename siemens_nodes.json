@@ -1,0 +1,147 @@
+{
+  "_comment": [
+    "Siemens S7 tag address file for python-snap7.",
+    "",
+    "PLC requirements:",
+    "  1. CPU: Protection & Security → Full Access (or enable PUT/GET communication)",
+    "  2. Each DB: Properties → Attributes → uncheck 'Optimized block access'",
+    "",
+    "Address fields:",
+    "  area        : 'DB' | 'M' | 'I' | 'Q'  (default: 'DB')",
+    "  db_number   : Data Block number          (default: 1, ignored if area != DB)",
+    "  byte_offset : Byte address within the area (from TIA Portal offset column)",
+    "  data_type   : BOOL | BYTE | INT | UINT | WORD | DINT | DWORD | REAL | LREAL",
+    "  bit_offset  : Bit index 0-7, only used for BOOL tags  (default: 0)",
+    "",
+    "Deadband and aggregation work exactly the same as OPC-UA nodes."
+  ],
+
+  "defaults": {
+    "area": "DB",
+    "db_number": 1,
+    "data_type": "REAL",
+    "polling_interval_ms": 1000,
+    "deadband": {
+      "type": "none",
+      "value": 0.0
+    },
+    "aggregation": {
+      "type": "none"
+    }
+  },
+
+  "nodes": [
+    {
+      "_comment": "--- DB1 example tags ------------------------------------------------",
+      "name": "Tank_Level",
+      "area": "DB",
+      "db_number": 1,
+      "byte_offset": 0,
+      "data_type": "REAL",
+      "polling_interval_ms": 500,
+      "deadband": { "type": "absolute", "value": 0.5 }
+    },
+    {
+      "name": "Motor_Speed",
+      "area": "DB",
+      "db_number": 1,
+      "byte_offset": 4,
+      "data_type": "REAL",
+      "polling_interval_ms": 500
+    },
+    {
+      "name": "Setpoint_INT",
+      "area": "DB",
+      "db_number": 1,
+      "byte_offset": 8,
+      "data_type": "INT",
+      "polling_interval_ms": 1000
+    },
+    {
+      "name": "Counter_DINT",
+      "area": "DB",
+      "db_number": 1,
+      "byte_offset": 10,
+      "data_type": "DINT",
+      "polling_interval_ms": 2000
+    },
+    {
+      "name": "Machine_Running",
+      "area": "DB",
+      "db_number": 1,
+      "byte_offset": 14,
+      "data_type": "BOOL",
+      "bit_offset": 0,
+      "polling_interval_ms": 500
+    },
+    {
+      "name": "Alarm_Active",
+      "area": "DB",
+      "db_number": 1,
+      "byte_offset": 14,
+      "data_type": "BOOL",
+      "bit_offset": 1,
+      "polling_interval_ms": 500
+    },
+
+    {
+      "_comment": "--- DB2: high-precision double (LREAL) --------------------------------",
+      "name": "Precision_Temperature",
+      "area": "DB",
+      "db_number": 2,
+      "byte_offset": 0,
+      "data_type": "LREAL",
+      "polling_interval_ms": 1000
+    },
+
+    {
+      "_comment": "--- Bit Memory area (M) -----------------------------------------------",
+      "name": "Merker_Flag",
+      "area": "M",
+      "byte_offset": 0,
+      "data_type": "BOOL",
+      "bit_offset": 0,
+      "polling_interval_ms": 1000
+    },
+    {
+      "name": "Merker_Word",
+      "area": "M",
+      "byte_offset": 2,
+      "data_type": "WORD",
+      "polling_interval_ms": 2000
+    },
+
+    {
+      "_comment": "--- Process inputs (I) and outputs (Q) --------------------------------",
+      "name": "DI_Start_Button",
+      "area": "I",
+      "byte_offset": 0,
+      "data_type": "BOOL",
+      "bit_offset": 0,
+      "polling_interval_ms": 200
+    },
+    {
+      "name": "DO_Valve_Open",
+      "area": "Q",
+      "byte_offset": 0,
+      "data_type": "BOOL",
+      "bit_offset": 0,
+      "polling_interval_ms": 200
+    },
+
+    {
+      "_comment": "--- Aggregation example -----------------------------------------------",
+      "name": "Energy_kWh",
+      "area": "DB",
+      "db_number": 3,
+      "byte_offset": 0,
+      "data_type": "REAL",
+      "polling_interval_ms": 1000,
+      "aggregation": {
+        "type": "average",
+        "interval": "hour",
+        "align_to_interval": true
+      }
+    }
+  ]
+}

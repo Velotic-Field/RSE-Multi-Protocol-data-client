@@ -1,0 +1,281 @@
+{
+  "_reconnect_documentation": {
+    "_overview": [
+      "Reconnect timing for opcua / siemens / modbus / mqtt is resolved with this priority:",
+      "  1. <section>.reconnect.{initial_delay|max_delay|backoff_multiplier}",
+      "  2. defaults.reconnect.<same>",
+      "  3. per-protocol fallback baked into the loader",
+      "",
+      "MQTT's hardcoded fallback differs (5 / 120 / 2.0) — its broker churn warrants slower retries.",
+      "thrift uses a different schema (reconnect_interval_sec only) and is not affected."
+    ],
+    "_example_per_section_override": {
+      "siemens": {
+        "reconnect": {
+          "initial_delay": 2.0,
+          "max_delay": 30.0,
+          "backoff_multiplier": 1.25
+        }
+      }
+    }
+  },
+
+  "defaults": {
+    "reconnect": {
+      "initial_delay": 5.0,
+      "max_delay": 60.0,
+      "backoff_multiplier": 1.5
+    }
+  },
+
+  "opcua": {
+    "server_url": "opc.tcp://TWOBBEN1L.ptcnet.ptc.com:49320",
+    "subscription_ms": 500,
+    "session_timeout_ms": 3600000,
+    "secure_channel_timeout_ms": 3600000,
+    "request_timeout_ms": 10000,
+    "keepalive_interval_sec": 30,
+    "log_values_to_console": true,
+    "polling_startup_delay_sec": 2.0,
+    "polling_read_timeout_sec": 5.0,
+    "polling_stats_interval_sec": 60,
+
+    "_security_documentation": {
+      "_overview": [
+        "OPC-UA security is configured via the 'security' block below.",
+        "Switch modes by changing 'mode' and providing the relevant fields.",
+        "",
+        "CERTIFICATE TOOLS:",
+        "  python3 generate_opcua_certs.py --app-uri urn:MyGateway:client --out-dir ./certs",
+        "  python3 fetch_server_cert.py --url opc.tcp://<host>:<port> --out-dir ./certs",
+        "",
+        "ASYNCUA FILE FORMAT RULES (do NOT change extensions):",
+        "  client.der  -> client certificate  (DER binary)  -> 'client_cert'",
+        "  client.pem  -> private key         (PEM text)    -> 'client_key'",
+        "",
+        "KEPWARE SETUP STEPS (cert modes only):",
+        "  1. python3 generate_opcua_certs.py ... --out-dir ./certs",
+        "  2. Copy client.der to Windows machine",
+        "  3. Kepware OPC UA Configuration Manager -> Trusted Clients -> Import -> client.der",
+        "  4. Restart Kepware Windows service",
+        "  5. Restart gateway app"
+      ],
+
+      "MODE_none": {
+        "_when_to_use": "Testing only on isolated/trusted networks. Zero authentication or encryption.",
+        "mode": "none"
+      },
+
+      "MODE_username": {
+        "_when_to_use": [
+          "Simple username/password auth, no certificates needed.",
+          "No channel encryption — credentials sent as plaintext.",
+          "Suitable for internal/isolated networks."
+        ],
+        "mode": "username",
+        "username": "OPCUAClient",
+        "password": "MyPassword123"
+      },
+
+      "MODE_cert_Basic256Sha256_SignAndEncrypt": {
+        "_when_to_use": "Production — encrypted + authenticated. Recommended for Kepware.",
+        "_policies": ["Basic256Sha256 (recommended)", "Basic128Rsa15 (deprecated)", "Basic256 (deprecated)", "Aes128_Sha256_RsaOaep", "Aes256_Sha256_RsaPss (strongest)"],
+        "_security_modes": ["Sign (signed, not encrypted)", "SignAndEncrypt (signed + encrypted, recommended)"],
+        "_server_cert_note": "Omit server_cert — gateway auto-fetches it from Kepware. Avoids Kepware serial-number bug.",
+        "mode": "cert",
+        "policy": "Basic256Sha256",
+        "security_mode": "SignAndEncrypt",
+        "client_cert": "/opt/client/certs/client.der",
+        "client_key":  "/opt/client/certs/client.pem"
+      },
+
+      "MODE_cert_Basic256Sha256_Sign": {
+        "_when_to_use": "Signed but not encrypted. Use when server requires signing but not full encryption.",
+        "mode": "cert",
+        "policy": "Basic256Sha256",
+        "security_mode": "Sign",
+        "client_cert": "/opt/client/certs/client.der",
+        "client_key":  "/opt/client/certs/client.pem"
+      },
+
+      "MODE_cert_Aes256_strongest": {
+        "_when_to_use": "Maximum security. Requires Kepware v6.14+ or OPC-UA server supporting Aes256_Sha256_RsaPss.",
+        "mode": "cert",
+        "policy": "Aes256_Sha256_RsaPss",
+        "security_mode": "SignAndEncrypt",
+        "client_cert": "/opt/client/certs/client.der",
+        "client_key":  "/opt/client/certs/client.pem"
+      },
+
+      "MODE_username_cert": {
+        "_when_to_use": [
+          "Maximum security: encrypted channel (certificate) + username/password identity.",
+          "The channel is encrypted by the certificate; the user identity uses username+password.",
+          "Requires both cert files AND valid Kepware user credentials."
+        ],
+        "mode": "username_cert",
+        "username": "OPCUAClient",
+        "password": "MyPassword123",
+        "policy": "Basic256Sha256",
+        "security_mode": "SignAndEncrypt",
+        "client_cert": "/opt/client/certs/client.der",
+        "client_key":  "/opt/client/certs/client.pem"
+      }
+    },
+
+    "security": {
+      "_comment": "ACTIVE security config — copy any example from _security_documentation above",
+      "_mode_options": ["none", "username", "cert", "username_cert"],
+      "_policy_options": ["Basic256Sha256", "Basic128Rsa15", "Basic256", "Aes128_Sha256_RsaOaep", "Aes256_Sha256_RsaPss"],
+      "_security_mode_options": ["Sign", "SignAndEncrypt"],
+
+      "mode": "username_cert",
+      "username": "OPCUAClient",
+      "password": "OPCUAClient2026",
+      "policy": "Basic256Sha256",
+      "security_mode": "SignAndEncrypt",
+      "client_cert": "c:\\opt\\client\\certs\\client.der",
+      "client_key":  "c:\\opt\\client\\certs\\client.pem"
+    }
+  },
+
+  "siemens": {
+    "enabled": false,
+    "_comment": "Siemens S7 Ethernet client (python-snap7). Set enabled=true to activate.",
+    "host": "192.168.0.5",
+    "rack": 0,
+    "slot": 1,
+    "_slot_comment": "slot=1 for S7-300/400, slot=0 for S7-1200/1500",
+    "port": 102,
+    "connect_timeout_sec": 5.0,
+    "log_values_to_console": false,
+    "nodes_file": "siemens_nodes.json"
+  },
+
+  "modbus": {
+    "enabled": false,
+    "_comment": "Modbus TCP client (pymodbus). Set enabled=true to activate.",
+    "host": "192.168.0.10",
+    "port": 502,
+    "slave_id": 1,
+    "tags_file": "modbus_tags.json",
+    "byte_order": "big",
+    "_byte_order_comment": "big=MSW first (Modbus standard) | little=LSW first (non-standard devices)",
+    "log_values_to_console": false
+  },
+
+  "database": {
+    "enabled": false,
+    "file": "data/opcua.db",
+    "table_prefix": "opcua_values",
+    "daily_tables": true,
+    "retention_days": 2,
+    "cleanup_time": "02:00",
+    "batch_size": 500,
+    "flush_interval_sec": 10.0,
+    "store_all_changes": true
+  },
+
+  "csv": {
+    "enabled": true,
+    "file": "data/opcua.csv",
+    "flush_interval_sec": 2.0
+  },
+
+  "influxdb": {
+    "enabled": true,
+    "url": "http://localhost:8086",
+    "token": "6ELf8uP7ZMNCWWva7c-tRjhXls8MFQ1GT4ogjWtYzF2RplQ7Ej9oK6Q-Ktp-aBy7g_kNm9ccBT8myK9CZjF7nw==",
+    "org": "PTC",
+    "bucket": "RSEClient",
+    "measurement": "SNPTC12346",
+    "batch_size": 500,
+    "flush_interval_sec": 5.0,
+    "max_queue_size": 10000,
+    "timeout_ms": 10000,
+
+    "_sampling_notes": [
+      "Sampling reduces write rate by filtering points client-side.",
+      "Set sampling_enabled=true to activate.",
+      "time strategy: write only if sampling_interval_sec has passed since last write for that tag.",
+      "count strategy: write every sampling_count-th point received (ignores time)."
+    ],
+    "sampling_enabled": true,
+    "sampling_strategy": "time",
+    "sampling_interval_sec": 1.0,
+    "sampling_count": 1
+  },
+
+  "thrift": {
+    "enabled": true,
+    "_comment": "Axeda / ThingWorx Thrift writer. Set enabled=true to activate.",
+    "connection": {
+      "host": "localhost",
+      "port": 9089,
+      "transport": "tls",
+      "_transport_comment": "MUST be one of: tcp | tls | pipe | unix",
+      "named_pipe": "axeda\\agent\\ThriftServer",
+      "_named_pipe_comment": "Only used when transport=pipe (Windows local agent)",
+      "unix_socket_path": " /tmp/ThriftServer",
+      "notify_socket_path": "/tmp/ThriftNotification",
+      "_unix_socket_comment": "Only used when transport=unix (Linux/macOS local agent). Example: /tmp/ThriftServer",
+      "timeout_seconds": 10     
+    },
+    "tls": {
+      "enabled": false,
+      "_notes": [
+        "enabled=true  + no ca_cert              = TLS, server cert NOT validated",
+        "enabled=true  + ca_cert                 = TLS with server cert validation",
+        "enabled=true  + ca_cert + client cert   = mutual TLS (mTLS)"
+      ],
+      "ca_cert": "",
+      "client_cert": "",
+      "client_key": ""
+    },
+    "auth": {
+      "_notes": "Password must be pre-encrypted with the Axeda EProtect utility",
+      "username": "",
+      "password": ""
+    },
+    "device": {
+      "_notes": "Leave blank to auto-detect via GetDeviceIds(). First returned device is used.",
+      "model": "CFA-810-38",
+      "serial": "SNPTC12346"
+    },
+
+    "batch_size": 150,
+    "flush_interval_sec": 1.0,
+    "max_queue_size": 5000,
+    "reconnect_interval_sec": 5.0,
+    "health_check_interval_sec": 15.0,
+    "_tag_naming": {
+      "opcua_subscription": "sub.<node-name>",
+      "opcua_polling":      "poll.<node-name>",
+      "opcua_aggregation":  "agg.<node-name>",
+      "siemens":            "s7:<node-name>",
+      "modbus":             "mb:<node-name>"
+    }
+  },
+
+  "health": {
+    "timeout_sec": 5,
+    "heartbeat_interval_sec": 60,
+    "json_export_enabled": true,
+    "json_export_dir": "data/health",
+    "json_export_interval_sec": 30
+  },
+
+  "logging": {
+    "file": "logs/opcua.log",
+    "backup_count": 3,
+    "default_level": "WARNING",
+    "daily_levels": {}
+  },
+
+  "rest": {
+    "host": "0.0.0.0",
+    "port": 8081,
+    "html_enabled": true,
+    "html_refresh_sec": 20
+  }
+}

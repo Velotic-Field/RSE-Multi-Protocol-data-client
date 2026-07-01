@@ -1,0 +1,59 @@
+{
+  "_comment": "MQTT subscription definitions for the RSE PLC Data Client.",
+
+  "defaults": {
+    "data_type": "float",
+    "deadband": {
+      "type":  "none",
+      "value": 0.0
+    }
+  },
+
+  "tags": [
+
+    {
+      "name":    "Tank_Temperature",
+      "topic":   "factory/tank1/temperature",
+      "data_type": "float",
+      "deadband": { "type": "absolute", "value": 0.5 },
+      "comment": "PT100 sensor, °C.  Only forward when change > 0.5°"
+    },
+
+    {
+      "name":    "Tank_Level",
+      "topic":   "factory/tank1/level",
+      "data_type": "float",
+      "deadband": { "type": "percent", "value": 1.0 },
+      "comment": "Ultrasonic level sensor, metres.  Only forward when change > 1 %"
+    },
+
+    {
+      "name":    "Pump_Running",
+      "topic":   "factory/pump1/status",
+      "data_type": "bool",
+      "comment": "Payload: '1' / 'true' / 'on' → True, anything else → False"
+    },
+
+    {
+      "name":    "Conveyor_Speed",
+      "topic":   "factory/conveyor/+/speed",
+      "data_type": "float",
+      "comment": "'+' wildcard matches any conveyor section (line1, line2, …)"
+    },
+
+    {
+      "name":    "Line1_All",
+      "topic":   "factory/line1/#",
+      "data_type": "string",
+      "comment": "'#' wildcard matches every sub-topic under line1"
+    },
+
+    {
+      "name":    "Alarm_Code",
+      "topic":   "factory/alarms/active",
+      "data_type": "int",
+      "comment": "Integer alarm code, no deadband (every change is important)"
+    }
+
+  ]
+}

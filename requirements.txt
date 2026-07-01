@@ -1,0 +1,32 @@
+# =============================================================================
+# Multi-Protocol PLC Data Client – Python dependencies
+# =============================================================================
+# Install all:          pip install -r requirements.txt
+# Install core only:    pip install asyncua aiohttp aiosqlite
+# =============================================================================
+
+# --- Core (always required) --------------------------------------------------
+asyncua>=1.0.0          # OPC-UA client (asyncua / python-opcua-ng)
+                        # Brings in cryptography>=42 automatically (cert auth)
+aiohttp>=3.9.0          # REST API server
+aiosqlite>=0.19.0       # Async SQLite driver (required when database.enabled = true)
+
+# --- Operational (optional but strongly recommended for 24/7 deployments) ----
+psutil>=5.9.0           # Process RSS/CPU/FDs/threads on /metrics + /prometheus
+                        # App degrades gracefully if missing (fields → null)
+
+# --- MQTT subscriber + publisher (required when mqtt.enabled = true
+#     or mqtt_publisher.enabled = true) ---------------------------------------
+aiomqtt>=1.0.0          # asyncio MQTT client – wraps paho-mqtt v2
+
+# --- Siemens S7 (required when siemens.enabled = true) ----------------------
+python-snap7>=2.0.0     # Siemens S7 Ethernet via snap7 shared library
+
+# --- Modbus TCP (required when modbus.enabled = true) -----------------------
+pymodbus>=3.6.0         # Modbus TCP/RTU – async client
+
+# --- InfluxDB 2.x (required when influxdb.enabled = true) ------------------
+influxdb-client>=1.40.0 # InfluxDB 2.x write/query client
+
+# --- Axeda / ThingWorx Thrift (required when thrift.enabled = true) ---------
+thrift>=0.16.0          # Apache Thrift runtime
